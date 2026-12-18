@@ -3,6 +3,7 @@ import { APP_EDITION } from '@shared/edition';
 import { backfillAppliedAt } from '@ai-vacancy-hunter/database';
 import { registerIpcHandlers } from './ipc';
 import { migrateLegacyUserData } from './legacy-user-data';
+import { preferredPasswordStore } from './linux-keyring';
 import { logger } from './logger';
 import { applyPendingRestore } from './services/backup';
 import {
@@ -33,6 +34,17 @@ import { createMainWindow } from './window';
 // не должна ронять main-процесс (EPIPE).
 process.stdout.on('error', () => undefined);
 process.stderr.on('error', () => undefined);
+
+// Chromium выбирает хранилище паролей по XDG_CURRENT_DESKTOP и на незнакомых
+// рабочих столах (Hyprland, Sway, i3) откатывается к plaintext-бэкенду
+// `basic_text`, где safeStorage считает шифрование недоступным и API-ключ AI не
+// сохраняется. Если в системе поднят keyring libsecret, просим его явно.
+if (!app.commandLine.hasSwitch('password-store')) {
+  const passwordStore = preferredPasswordStore();
+  if (passwordStore) {
+    app.commandLine.appendSwitch('password-store', passwordStore);
+  }
+}
 
 // В установленной Personal-редакции имя отличается, чтобы данные и single-instance
 // lock не пересекались с Production. Dev использует то же имя, что и Production.
