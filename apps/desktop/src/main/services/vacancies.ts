@@ -1,6 +1,7 @@
 import { shell } from 'electron';
 import {
   buildRejectionReason,
+  canMarkAppliedManually,
   findExclusionMatches,
   type CandidateProfile,
 } from '@ai-vacancy-hunter/domain';
@@ -267,7 +268,7 @@ export async function markVacancyApplied(id: string): Promise<{ ok: boolean; mes
   const db = getDatabase().db;
   const row = await getJob(db, id);
   if (!row) throw new HandlerError('NOT_FOUND', 'Вакансия не найдена');
-  if (!['DISCOVERED', 'MATCH', 'REVIEW'].includes(row.status)) {
+  if (!canMarkAppliedManually(row.status)) {
     throw new HandlerError('UNAVAILABLE', 'Вакансию нельзя отметить как отклик в текущем статусе');
   }
 

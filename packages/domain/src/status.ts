@@ -148,6 +148,20 @@ export function isTerminalJobStatus(status: JobStatus): boolean {
   return JOB_TRANSITIONS[status].length === 0;
 }
 
+/**
+ * Статусы, из которых пользователь может вручную отметить вакансию как отклик.
+ *
+ * `SUBMISSION_UNCONFIRMED` сюда не входит намеренно: неподтверждённая отправка
+ * не равна отклику (docs/DECISIONS.md). Для неё есть «Проверить отклик» и
+ * «Вернуть в работу». Список общий для main-процесса и интерфейса, чтобы кнопка
+ * не показывалась там, где обработчик её отклонит.
+ */
+export const MANUAL_APPLY_STATUSES = ['DISCOVERED', 'MATCH', 'REVIEW'] as const;
+
+export function canMarkAppliedManually(status: string): boolean {
+  return (MANUAL_APPLY_STATUSES as readonly string[]).includes(status);
+}
+
 export function canTransitionApplication(from: string, to: string): boolean {
   return canTransition(APPLICATION_STATUSES, APPLICATION_TRANSITIONS, from, to);
 }

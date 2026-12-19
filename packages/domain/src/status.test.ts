@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   APPLICATION_STATUSES,
   JOB_STATUSES,
+  MANUAL_APPLY_STATUSES,
   REVIEW_STATUSES,
   TransitionError,
   assertApplicationTransition,
   assertJobTransition,
+  canMarkAppliedManually,
   canTransitionApplication,
   canTransitionJob,
   canTransitionReview,
@@ -67,6 +69,28 @@ describe('job state machine', () => {
   it('marks ARCHIVED as terminal', () => {
     expect(isTerminalJobStatus('ARCHIVED')).toBe(true);
     expect(nextJobStatuses('ARCHIVED')).toEqual([]);
+  });
+});
+
+describe('manual applied mark', () => {
+  it('allows statuses where the vacancy is still being worked on', () => {
+    for (const status of MANUAL_APPLY_STATUSES) {
+      expect(canMarkAppliedManually(status)).toBe(true);
+    }
+  });
+
+  it('refuses an unconfirmed submission, applied, rejected and archived vacancies', () => {
+    for (const status of [
+      'SUBMISSION_UNCONFIRMED',
+      'APPLIED',
+      'APPLIED_MANUALLY',
+      'REJECTED',
+      'ARCHIVED',
+      'APPLYING',
+      'APPLICATION_FAILED',
+    ]) {
+      expect(canMarkAppliedManually(status)).toBe(false);
+    }
   });
 });
 

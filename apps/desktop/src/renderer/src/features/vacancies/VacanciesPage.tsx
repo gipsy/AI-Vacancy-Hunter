@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import {
   COVER_LETTER_CHARACTERS_DEFAULT,
   JOB_STATUSES,
+  canMarkAppliedManually,
   type AdapterKey,
 } from '@ai-vacancy-hunter/domain';
 import type {
@@ -1723,7 +1724,7 @@ export function VacanciesPage(): ReactElement {
               >
                 {t('vacancies.openOriginal')}
               </button>
-              {!selectedIsArchived ? (
+              {!selectedIsArchived && canMarkAppliedManually(selected.status) ? (
                 <button
                   type="button"
                   className="button button--success"
