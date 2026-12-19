@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { ADAPTER_KEYS, JOB_STATUSES, httpUrlSchema } from '@ai-vacancy-hunter/domain';
+import {
+  ADAPTER_KEYS,
+  COVER_LETTER_CHARACTERS_MAX,
+  JOB_STATUSES,
+  httpUrlSchema,
+} from '@ai-vacancy-hunter/domain';
 import { detectedAnalysisSchema } from './analysis';
 
 export const jobListItemSchema = z.object({
@@ -77,14 +82,18 @@ export type CoverLetterBatchStartInput = z.infer<typeof coverLetterBatchStartInp
 
 export const saveCoverLetterInputSchema = z.object({
   jobId: z.string().min(1),
-  text: z.string().min(1).max(1000),
+  // Лимит настраивается в 400..COVER_LETTER_CHARACTERS_MAX, поэтому DTO обязан
+  // принимать максимум настроек, а не отдельное «типовое» значение.
+  text: z.string().min(1).max(COVER_LETTER_CHARACTERS_MAX),
 });
 
 export type SaveCoverLetterInput = z.infer<typeof saveCoverLetterInputSchema>;
 
 export const generatedCoverLetterSchema = z.object({
   jobId: z.string(),
-  text: z.string().max(1000),
+  // Письмо могло быть сформировано при более высоком лимите: понижение настройки
+  // не переписывает сохранённые письма, поэтому принимаем до максимума настроек.
+  text: z.string().max(COVER_LETTER_CHARACTERS_MAX),
   model: z.string(),
   generatedAt: z.string(),
   durationMs: z.number().int().nonnegative().nullable().default(null),
