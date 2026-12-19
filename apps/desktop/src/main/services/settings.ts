@@ -34,6 +34,7 @@ import type {
 import { HandlerError } from '../errors';
 import { logger } from '../logger';
 import { getDatabase } from './database';
+import { openPathBounded } from './open-path';
 
 const AI_KEY = 'settings.ai';
 const BROWSER_KEY = 'settings.browser';
@@ -310,8 +311,7 @@ export async function getAiRuntimeConfig(): Promise<AiRuntimeConfig> {
 }
 
 export async function openDataDirectory(): Promise<{ opened: boolean; message?: string }> {
-  const error = await shell.openPath(app.getPath('userData'));
-  return error ? { opened: false, message: error } : { opened: true };
+  return openPathBounded(app.getPath('userData'));
 }
 
 export async function openExternalUrl(url: string): Promise<{ opened: boolean; message?: string }> {

@@ -17,6 +17,7 @@ import { logger } from '../logger';
 import { getBrowserSettings } from './settings';
 import { getDatabase } from './database';
 import { getSources } from './sources';
+import { openPathBounded } from './open-path';
 
 const BROWSER_SHORTCUT_NAME = 'AI Vacancy Hunter Browser';
 
@@ -189,8 +190,7 @@ export async function openBrowserFolder(): Promise<{ opened: boolean; message?: 
   if (!status.installDir || !existsSync(status.installDir)) {
     return { opened: false, message: 'Каталог браузера не найден' };
   }
-  const error = await shell.openPath(status.installDir);
-  return error ? { opened: false, message: error } : { opened: true };
+  return openPathBounded(status.installDir);
 }
 
 export async function getBrowserStorageInfo(): Promise<{

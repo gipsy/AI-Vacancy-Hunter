@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { app, shell } from 'electron';
+import { app } from 'electron';
 import {
   evaluateApplicationReadiness,
   isRoleRelevant,
@@ -40,6 +40,7 @@ import { getDatabase } from './database';
 import { getCoverLetter, getCvStatus } from './documents';
 import { resolveApplicationCoverLetter } from './cover-letter';
 import { analyzeApplication } from './form-analysis';
+import { openPathBounded } from './open-path';
 import { getLimitSettings } from './settings';
 import { getProfile } from './profile';
 import { pruneScreenshots } from './screenshots';
@@ -574,8 +575,7 @@ export async function openApplicationScreenshot(
   if (!path || !existsSync(path)) {
     throw new HandlerError('NOT_FOUND', 'Скриншот пробного отклика не найден');
   }
-  const error = await shell.openPath(path);
-  return error ? { opened: false, message: error } : { opened: true };
+  return openPathBounded(path);
 }
 
 export async function getApplicationHistory(): Promise<
